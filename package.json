@@ -11,6 +11,10 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "dev": "npm run build:kit && npm run dev -w @promos/web",
+    "build": "npm run build:kit && npm run build -w @promos/web",
+    "start": "npm run start -w @promos/web",
+    "lint": "npm run lint -w @promos/web",
     "build:kit": "npm run build -w @promos/ui-kit",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

@@ -1,0 +1,46 @@
+.skipLink {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--uk-color-surface);
+  color: var(--uk-color-primary);
+  border-radius: var(--uk-radius);
+  font-weight: 600;
+
+  &:focus {
+    top: 0.75rem;
+  }
+}
+
+.header {
+  background: var(--app-header-bg);
+  color: var(--app-header-fg);
+}
+
+.headerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.main {
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+
+  &:focus {
+    outline: none;
+  }
+}

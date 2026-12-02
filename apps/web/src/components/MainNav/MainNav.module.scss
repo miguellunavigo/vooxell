@@ -1,0 +1,26 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--uk-radius);
+  color: var(--app-header-fg);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  &[aria-current='page'] {
+    background: rgb(255 255 255 / 0.18);
+    font-weight: 700;
+  }
+}

@@ -20,7 +20,8 @@ Aplicación web interna (prueba técnica, caso ficticio) para:
 
 ```
 .
-├── apps/            # Aplicación Next.js (próximo avance)
+├── apps/
+│   └── web/         # Aplicación Next.js 15 (App Router, React 19, TypeScript strict)
 ├── packages/
 │   └── ui-kit/      # Kit de componentes (Vite modo librería) — ver packages/ui-kit/README.md
 ├── db/
@@ -58,6 +59,31 @@ docker compose logs db-init          # debe terminar con "Base de datos Promocio
 Los scripts corren en cualquier SQL Server 2022. Ejecútalos en orden (`01` → `05`) desde SSMS, Azure Data Studio o
 VS Code (extensión mssql). `05_security.sql` usa la variable SQLCMD `$(APP_DB_PASSWORD)`: en SSMS activa
 _Consulta → Modo SQLCMD_ y agrega al inicio `:setvar APP_DB_PASSWORD "TuPassword"`.
+
+## Cómo levantar la aplicación
+
+Con la base de datos ya levantada:
+
+```bash
+nvm use                                   # Node 24 (o cualquier ≥ 20.9)
+npm install                               # instala todo el monorepo (workspaces)
+cp apps/web/.env.example apps/web/.env.local
+npm run dev                               # compila el ui-kit y levanta Next en http://localhost:3000
+```
+
+- `http://localhost:3000/api/health` debe responder `{"status":"ok","env":"local","db":"ok"}`.
+- Producción local: `npm run build` y luego `npm run start`.
+- Otros scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run format`.
+
+### Configuración por ambiente
+
+| Pieza                                   | Qué define                                                                                                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV` (`local`, `qa`, `production`) | Selecciona el ambiente. `NODE_ENV` no basta: QA y producción son ambos `production`.                                                                                                        |
+| `apps/web/src/config/environments.ts`   | Valores **no secretos** por ambiente: TLS hacia SQL Server, tamaño del pool, timeouts, intervalo de sondeo, duración y tasa de fallo del proceso simulado, si se exponen detalles de error. |
+| `apps/web/src/config/env.ts`            | Valida las variables de entorno con zod (falla con un mensaje claro si falta algo). Es `server-only`.                                                                                       |
+| `apps/web/.env.example`                 | Variables necesarias. Local: copiar a `.env.local`. QA/producción: variables del contenedor desde el gestor de secretos.                                                                    |
+| `apps/web/next.config.ts`               | `output: 'standalone'`, cabeceras de seguridad, source maps solo fuera de producción.                                                                                                       |
 
 ## Kit de componentes (`packages/ui-kit`)
 
@@ -105,6 +131,21 @@ Columnas adicionales y por qué:
 - **Un solo recálculo a la vez**: `sp_getapplock` serializa los intentos y el índice único filtrado lo garantiza.
 - `READ_COMMITTED_SNAPSHOT ON`: el monitoreo y el listado no se bloquean con las escrituras del proceso.
 - Errores de negocio con códigos propios (`THROW 5000x`) que la app traduce a HTTP 400/404/409.
+
+## Decisiones en la aplicación
+
+- **Acceso a datos** (`apps/web/src/server/db.ts`): pool único de `mssql` (guardado en `globalThis` para sobrevivir
+  al hot reload), `execProc` con parámetros tipados y una lista blanca de procedimientos (`ProcName`). No hay SQL
+  armado con strings en la aplicación.
+- **Errores** (`apps/web/src/server/errors.ts`): los `THROW 5000x` de los SP se traducen a `AppError` con su HTTP
+  (400/404/409); los errores inesperados devuelven un 500 genérico y el detalle solo queda en el log del servidor.
+- **Credenciales solo en el servidor**: los módulos de config y BD importan `server-only`, así que usarlos desde un
+  Client Component rompe el build. Ninguna variable usa `NEXT_PUBLIC_`.
+- **Kit como paquete**: la app depende de `@promos/ui-kit` por workspace; Next lo resuelve por los `exports` del
+  paquete hacia `dist/`, no a sus fuentes. El CSS del kit se importa una vez en el layout raíz.
+- **ESLint 9 con flat config** (`apps/web/eslint.config.mjs`) con las reglas de Next adaptadas con `FlatCompat` y
+  `eslint-config-prettier` al final. Estilos con SCSS y CSS Modules.
+- **Accesibilidad base**: enlace "Saltar al contenido", `lang="es"`, navegación con `aria-current`, foco visible.
 
 ## Uso de IA
 
