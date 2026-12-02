@@ -1,0 +1,24 @@
+{
+  "name": "consola-promociones",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Consola interna de promociones y recálculo de precios (prueba técnica).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d db db-init",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d db db-init",
+    "db:logs": "docker compose logs -f db-init",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}
