@@ -11,6 +11,9 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "build:kit": "npm run build -w @promos/ui-kit",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "db:up": "docker compose up -d db db-init",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d db db-init",

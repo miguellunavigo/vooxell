@@ -1,0 +1,33 @@
+// Tokens de diseño del kit. La aplicación puede sobrescribirlos redefiniendo
+// las variables en :root o en cualquier contenedor.
+:root {
+  --uk-font-family:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --uk-radius: 6px;
+  --uk-radius-pill: 999px;
+
+  --uk-color-text: #1f2933;
+  --uk-color-text-muted: #52606d;
+  --uk-color-surface: #ffffff;
+  --uk-color-surface-alt: #f5f7fa;
+  --uk-color-border: #d9e2ec;
+
+  --uk-color-primary: #1d4ed8;
+  --uk-color-primary-hover: #1e40af;
+  --uk-color-on-primary: #ffffff;
+  --uk-color-danger: #b91c1c;
+  --uk-color-danger-hover: #991b1b;
+  --uk-color-focus: #f59e0b;
+
+  // Pares fondo/texto con contraste AA (≥ 4.5:1).
+  --uk-tone-neutral-bg: #e4e7eb;
+  --uk-tone-neutral-fg: #323f4b;
+  --uk-tone-info-bg: #dbeafe;
+  --uk-tone-info-fg: #1e3a8a;
+  --uk-tone-success-bg: #dcfce7;
+  --uk-tone-success-fg: #14532d;
+  --uk-tone-warning-bg: #fef3c7;
+  --uk-tone-warning-fg: #78350f;
+  --uk-tone-danger-bg: #fee2e2;
+  --uk-tone-danger-fg: #7f1d1d;
+}

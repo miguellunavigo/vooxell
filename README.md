@@ -21,7 +21,8 @@ Aplicación web interna (prueba técnica, caso ficticio) para:
 ```
 .
 ├── apps/            # Aplicación Next.js (próximo avance)
-├── packages/        # Kit de componentes ui-kit (próximo avance)
+├── packages/
+│   └── ui-kit/      # Kit de componentes (Vite modo librería) — ver packages/ui-kit/README.md
 ├── db/
 │   ├── scripts/     # Scripts SQL, se ejecutan en orden
 │   │   ├── 01_database.sql    # Base de datos PromocionesDB (READ_COMMITTED_SNAPSHOT)
@@ -57,6 +58,19 @@ docker compose logs db-init          # debe terminar con "Base de datos Promocio
 Los scripts corren en cualquier SQL Server 2022. Ejecútalos en orden (`01` → `05`) desde SSMS, Azure Data Studio o
 VS Code (extensión mssql). `05_security.sql` usa la variable SQLCMD `$(APP_DB_PASSWORD)`: en SSMS activa
 _Consulta → Modo SQLCMD_ y agrega al inicio `:setvar APP_DB_PASSWORD "TuPassword"`.
+
+## Kit de componentes (`packages/ui-kit`)
+
+Paquete `@promos/ui-kit` dentro del mismo repositorio (npm workspaces) con `Button`, `StatusBadge`,
+`DataTable<T>` genérico tipado y `Pagination`. Se compila con Vite en modo librería (ESM + CJS + `.d.ts` + CSS),
+con React como `peerDependency` y `exports` en su `package.json`. La aplicación lo consume como paquete
+(`@promos/ui-kit` resuelto a `dist/`), nunca importando sus fuentes.
+
+```bash
+npm install            # instala todo el monorepo
+npm run build:kit      # compila el kit (necesario antes de levantar la app)
+npm test               # pruebas de todos los paquetes
+```
 
 ## Modelo de datos
 
