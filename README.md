@@ -85,6 +85,38 @@ npm run dev                               # compila el ui-kit y levanta Next en 
 | `apps/web/.env.example`                 | Variables necesarias. Local: copiar a `.env.local`. QA/producción: variables del contenedor desde el gestor de secretos.                                                                    |
 | `apps/web/next.config.ts`               | `output: 'standalone'`, cabeceras de seguridad, source maps solo fuera de producción.                                                                                                       |
 
+## Funcionalidad
+
+### Promociones (`/promociones`)
+
+- **Listado** con filtros por texto (código o nombre), categoría, tipo, estado (activa/inactiva) y vigencia
+  (vigente/próxima/vencida). Filtros y página viven en la URL; la consulta, el conteo y la paginación los hace
+  `usp_promocion_listar` en SQL Server (`OFFSET/FETCH`), no el navegador.
+- **Crear y editar** (`/promociones/nueva`, `/promociones/[id]`) con react-hook-form + zod. Los parámetros cambian
+  según el tipo (unión discriminada): PORCENTAJE (1 a 90 y tope opcional), MONTO_FIJO (monto y compra mínima),
+  DOS_POR_UNO (producto de la categoría elegida) y PRECIO_ESPECIAL (precio). La fecha de fin no puede ser anterior a
+  la de inicio. El mismo esquema zod valida en el cliente y en el route handler, y el SP valida otra vez.
+- **Concurrencia**: el formulario guarda el `rowversion` con el que se abrió. Si otra persona guardó antes, la API
+  responde `409 CONFLICTO_CONCURRENCIA` con la versión actual y la pantalla muestra una comparación campo a campo; el
+  usuario decide explícitamente si descarta sus cambios o los guarda sobre la versión actual. Nunca se sobrescribe
+  en silencio.
+- **Historial**: en la pantalla de cada promoción, quién cambió qué y cuándo (valores anteriores → nuevos), escrito
+  por el SP en la misma transacción que el cambio.
+
+### API (route handlers)
+
+| Método y ruta                        | Descripción                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------- |
+| `GET /api/promociones`               | Listado paginado (`categoria`, `tipo`, `activo`, `vigencia`, `q`, `page`, `pageSize`) |
+| `POST /api/promociones`              | Crea una promoción (201)                                                              |
+| `GET /api/promociones/:id`           | Detalle                                                                               |
+| `PUT /api/promociones/:id`           | Actualiza; requiere `version`. 409 si hubo un cambio concurrente                      |
+| `GET /api/promociones/:id/historial` | Historial de cambios                                                                  |
+| `GET /api/catalogos`                 | Categorías y productos                                                                |
+| `GET /api/health`                    | Salud de la app y la base de datos                                                    |
+
+Errores con formato uniforme: `{ "error": { "code", "message", "details" } }`.
+
 ## Kit de componentes (`packages/ui-kit`)
 
 Paquete `@promos/ui-kit` dentro del mismo repositorio (npm workspaces) con `Button`, `StatusBadge`,

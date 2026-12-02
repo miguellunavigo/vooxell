@@ -1,0 +1,44 @@
+.panel {
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--uk-tone-warning-fg);
+  border-radius: var(--uk-radius);
+  background: var(--uk-tone-warning-bg);
+  color: var(--uk-tone-warning-fg);
+
+  &:focus-visible {
+    outline: 3px solid var(--uk-color-focus);
+    outline-offset: 2px;
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.title {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+  background: var(--uk-color-surface);
+  color: var(--uk-color-text);
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--uk-color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

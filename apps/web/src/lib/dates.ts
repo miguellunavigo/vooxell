@@ -35,10 +35,14 @@ export function formatIsoDate(value: IsoDate): string {
   return dateFormatter.format(new Date(`${value}T00:00:00Z`));
 }
 
-/** Fecha y hora en la zona horaria del navegador. */
-export function formatDateTime(value: string | Date): string {
+/**
+ * Fecha y hora en la zona horaria indicada. Se pasa la zona del negocio
+ * explícitamente para que el HTML del servidor y del navegador coincidan.
+ */
+export function formatDateTime(value: string | Date, timeZone?: string): string {
   return new Intl.DateTimeFormat('es', {
     dateStyle: 'medium',
     timeStyle: 'medium',
+    timeZone,
   }).format(typeof value === 'string' ? new Date(value) : value);
 }

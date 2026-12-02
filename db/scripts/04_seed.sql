@@ -124,7 +124,7 @@ BEGIN
         CONCAT('PROMO-', RIGHT(CONCAT('000', b.n), 3)),
         CASE b.tipo
             WHEN 'PORCENTAJE'      THEN CONCAT(5 + (b.n * 7) % 60, N'% de descuento en ', b.categoria_nombre)
-            WHEN 'MONTO_FIJO'      THEN CONCAT(N'S/ ', 5 + (b.n % 6) * 5, N' menos en ', b.categoria_nombre)
+            WHEN 'MONTO_FIJO'      THEN CONCAT(N'$ ', 5 + (b.n % 6) * 5, N' menos en ', b.categoria_nombre)
             WHEN 'DOS_POR_UNO'     THEN CONCAT(N'2x1 en ', b.producto_nombre)
             ELSE                        CONCAT(N'Precio especial: ', b.producto_nombre)
         END,
