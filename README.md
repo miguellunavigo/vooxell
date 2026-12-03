@@ -103,6 +103,33 @@ npm run dev                               # compila el ui-kit y levanta Next en 
 - **Historial**: en la pantalla de cada promoción, quién cambió qué y cuándo (valores anteriores → nuevos), escrito
   por el SP en la misma transacción que el cambio.
 
+### Recálculo de precios (`/recalculo`)
+
+- **Lanzar**: botón con diálogo de confirmación (`<dialog>` nativo con `showModal()`: atrapa el foco, cierra con
+  Escape y devuelve el foco al botón). `POST /api/recalculo` registra la ejecución y responde **`202 Accepted`** con
+  su id **sin esperar** a que termine; el proceso sigue en segundo plano.
+- **Proceso simulado** (`apps/web/src/server/recalculo/simulador.ts`): dura ~60 s, reporta avance cada segundo
+  (latido en la BD) y falla al azar en ~20 % de los casos con un mensaje de error ficticio. Duración y tasa de
+  fallo son configurables por ambiente (`RECALC_DURATION_MS`, `RECALC_FAILURE_RATE`). Sigue el mismo contrato que
+  tendría el sistema real: recibe el id, reporta progreso y finaliza con OK/ERROR, así que reemplazarlo por una
+  llamada al sistema externo solo cambia `service.ts`.
+- **Monitoreo** por **sondeo** cada 1 s (local) o 2 s (QA/producción) a `GET /api/recalculo/:id`, con `setTimeout`
+  encadenado para que nunca haya dos consultas en vuelo; se detiene al llegar a OK o ERROR. Muestra estado,
+  barra de progreso (`role="progressbar"`), productos procesados, tiempos y el mensaje final.
+- **Accesibilidad**: una región `role="status"` / `aria-live="polite"` anuncia los cambios de estado y los hitos
+  de 25 % (no cada segundo, para no saturar el lector de pantalla); los errores usan `role="alert"`.
+- **Una sola ejecución a la vez**: el botón se deshabilita mientras hay una activa y, sobre todo, la BD lo garantiza
+  (`sp_getapplock` + índice único filtrado). Probado con 5 solicitudes simultáneas: una `202` y cuatro `409`.
+  Si otra persona ya lo lanzó, la pantalla muestra el aviso y empieza a seguir esa ejecución.
+- **Ejecuciones huérfanas**: si el servidor se cae a mitad del proceso, la ejecución deja de enviar latidos y,
+  pasados 2 minutos (5 en producción), se cierra como ERROR al consultar o lanzar, para no bloquear para siempre.
+- **Ejecuciones anteriores**: listado paginado en el servidor debajo del panel.
+
+**¿Por qué sondeo y no SSE?** El estado vive en la base de datos, así que cualquier instancia de la app puede
+responder la consulta sin estado en memoria ni conexiones abiertas; funciona detrás de cualquier proxy o balanceador
+y la latencia de 1–2 s es suficiente para un proceso de un minuto. Con SSE el servidor igualmente tendría que
+consultar la BD en un ciclo por cada cliente conectado.
+
 ### API (route handlers)
 
 | Método y ruta                        | Descripción                                                                           |
@@ -113,6 +140,10 @@ npm run dev                               # compila el ui-kit y levanta Next en 
 | `PUT /api/promociones/:id`           | Actualiza; requiere `version`. 409 si hubo un cambio concurrente                      |
 | `GET /api/promociones/:id/historial` | Historial de cambios                                                                  |
 | `GET /api/catalogos`                 | Categorías y productos                                                                |
+| `POST /api/recalculo`                | Inicia el recálculo; responde 202 con la ejecución. 409 si ya hay una activa          |
+| `GET /api/recalculo`                 | Ejecuciones anteriores (`page`, `pageSize`)                                           |
+| `GET /api/recalculo/:id`             | Estado y progreso de una ejecución                                                    |
+| `GET /api/recalculo/activa`          | Ejecución en curso o `null`                                                           |
 | `GET /api/health`                    | Salud de la app y la base de datos                                                    |
 
 Errores con formato uniforme: `{ "error": { "code", "message", "details" } }`.

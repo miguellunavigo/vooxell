@@ -1,0 +1,32 @@
+.dialog {
+  width: min(100% - 2rem, 30rem);
+  padding: 1.5rem;
+  border: none;
+  border-radius: var(--uk-radius);
+  box-shadow: 0 20px 45px rgb(15 23 42 / 0.3);
+  color: var(--uk-color-text);
+
+  &::backdrop {
+    background: rgb(15 23 42 / 0.55);
+  }
+}
+
+.title {
+  font-size: 1.2rem;
+}
+
+.body {
+  color: var(--uk-color-text-muted);
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
