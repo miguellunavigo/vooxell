@@ -1,0 +1,76 @@
+# Levanta SQL Server 2022, ejecuta los scripts de db/scripts y la aplicación.
+#   cp .env.example .env
+#   docker compose up -d --build        -> todo: BD + scripts + app en http://localhost:3000
+#   docker compose up -d db db-init     -> solo la base de datos (para desarrollar con npm run dev)
+# En macOS con chip Apple descomenta "platform: linux/amd64" (requiere Rosetta en Docker Desktop).
+name: consola-promociones
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # platform: linux/amd64
+    container_name: promociones-db
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copia .env.example a .env}
+      TZ: UTC
+    ports:
+      - '${DB_PORT:-1433}:1433'
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  # Contenedor efímero: corre los scripts SQL (idempotentes) y termina.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # platform: linux/amd64
+    container_name: promociones-db-init
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copia .env.example a .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Copia .env.example a .env}
+      DB_HOST: db
+    volumes:
+      - ./db/scripts:/scripts:ro
+      - ./db/init:/init:ro
+    entrypoint: ['/bin/bash', '/init/run-scripts.sh']
+    restart: 'no'
+
+  # Aplicación Next.js (imagen standalone). Arranca cuando los scripts SQL terminaron bien.
+  app:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        APP_ENV: ${APP_ENV:-local}
+    image: consola-promociones-web
+    container_name: promociones-app
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DB_SERVER: db
+      DB_PORT: 1433
+      DB_NAME: PromocionesDB
+      DB_USER: app_promociones
+      DB_PASSWORD: ${APP_DB_PASSWORD:?Copia .env.example a .env}
+      AUDIT_USER: ${AUDIT_USER:-usuario.demo}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Lima}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    restart: unless-stopped
+
+volumes:
+  mssql-data:

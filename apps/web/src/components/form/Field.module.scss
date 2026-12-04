@@ -1,0 +1,41 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  input:not([type='checkbox']),
+  select {
+    min-height: 2.4rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--uk-color-border);
+    border-radius: var(--uk-radius);
+    background: var(--uk-color-surface);
+    font: inherit;
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--uk-color-danger);
+  }
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.required {
+  color: var(--uk-color-danger);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--uk-color-text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--uk-color-danger);
+}

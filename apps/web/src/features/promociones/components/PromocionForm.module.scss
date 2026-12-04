@@ -1,0 +1,78 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: var(--uk-color-surface);
+  border: 1px solid var(--uk-color-border);
+  border-radius: var(--uk-radius);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--uk-color-border);
+  border-radius: var(--uk-radius);
+
+  legend {
+    padding: 0 0.4rem;
+    font-weight: 700;
+  }
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  align-self: end;
+
+  input {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.feedback:empty {
+  display: none;
+}
+
+.ok {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--uk-radius);
+  background: var(--uk-tone-success-bg);
+  color: var(--uk-tone-success-fg);
+  font-weight: 600;
+}
+
+.errorBox {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--uk-radius);
+  background: var(--uk-tone-danger-bg);
+  color: var(--uk-tone-danger-fg);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
