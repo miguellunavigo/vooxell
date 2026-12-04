@@ -12,7 +12,9 @@
 }
 
 .primaryLink {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.55rem 1rem;
   border-radius: var(--uk-radius);
   background: var(--uk-color-primary);
@@ -26,7 +28,9 @@
 }
 
 .backLink {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   margin-bottom: 0.75rem;
 }
 

@@ -14,6 +14,7 @@ import {
   obtenerPromocion,
 } from '@/server/promociones/repository';
 import styles from '../promociones.module.scss';
+import { IconArrowLeft } from '@/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,7 +52,8 @@ export default async function EditarPromocionPage({ params, searchParams }: Prop
   return (
     <>
       <Link href="/promociones" className={styles.backLink}>
-        ← Promociones
+        <IconArrowLeft />
+        Promociones
       </Link>
       <div className={styles.header}>
         <h1>

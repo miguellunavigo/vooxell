@@ -27,13 +27,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "pack:tgz": "npm pack --pack-destination ../../dist-packages"
+    "pack:tgz": "npm pack --pack-destination ../../dist-packages",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^8.6.19",
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/blocks": "^8.6.14",
+    "@storybook/react-vite": "^8.6.19",
+    "@storybook/test": "^8.6.19",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -46,6 +53,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sass": "^1.108.2",
+    "storybook": "^8.6.19",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"

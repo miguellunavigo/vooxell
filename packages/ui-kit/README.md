@@ -34,6 +34,7 @@ npm run build      # dist/ (vite build + tsc para los .d.ts)
 npm run test       # Vitest + Testing Library
 npm run typecheck
 npm run pack:tgz   # genera un .tgz con npm pack (alternativa al workspace)
+npm run storybook  # Storybook 8 en http://localhost:6006 (con addon de accesibilidad)
 ```
 
 ## Decisiones

@@ -5,7 +5,18 @@ Aplicación web interna (prueba técnica, caso ficticio) para:
 1. Mantener las reglas de promociones de los productos de una cadena de tiendas.
 2. Lanzar y monitorear el proceso externo (simulado) que recalcula los precios de venta.
 
-> 🚧 Este README se completa a medida que avanza el proyecto (un commit por avance).
+## Inicio rápido (un solo comando)
+
+Requisitos: Docker Desktop (o cualquier motor Docker) con ~4 GB de RAM libres.
+
+```bash
+cp .env.example .env              # valores solo para desarrollo local
+docker compose up -d --build      # SQL Server + scripts SQL + aplicación
+```
+
+Abre **http://localhost:3000** (salud: `http://localhost:3000/api/health`). La primera vez tarda unos minutos
+(descarga de la imagen de SQL Server y build de la app). Para desarrollar con recarga en caliente, sigue
+[Cómo levantar la aplicación](#cómo-levantar-la-aplicación) más abajo.
 
 ## Entorno usado
 
@@ -21,9 +32,18 @@ Aplicación web interna (prueba técnica, caso ficticio) para:
 ```
 .
 ├── apps/
-│   └── web/         # Aplicación Next.js 15 (App Router, React 19, TypeScript strict)
+│   └── web/                   # Aplicación Next.js 15 (App Router, React 19, TypeScript strict)
+│       ├── Dockerfile         # Imagen standalone multi-etapa (se construye desde la raíz)
+│       └── src/
+│           ├── app/           # Rutas: páginas y route handlers (api/)
+│           ├── features/      # Dominio por funcionalidad: promociones/, recalculo/ (esquemas, tipos, UI)
+│           ├── server/        # Solo servidor: acceso a BD, repositorios, proceso de recálculo
+│           ├── components/    # Componentes de la app (formulario, diálogo, navegación)
+│           ├── icons/         # SVG importados como componentes con SVGR
+│           ├── config/        # Configuración por ambiente y validación de variables
+│           └── lib/           # Utilidades compartidas cliente/servidor
 ├── packages/
-│   └── ui-kit/      # Kit de componentes (Vite modo librería) — ver packages/ui-kit/README.md
+│   └── ui-kit/                # Kit de componentes (Vite modo librería + Storybook) — ver su README
 ├── db/
 │   ├── scripts/     # Scripts SQL, se ejecutan en orden
 │   │   ├── 01_database.sql    # Base de datos PromocionesDB (READ_COMMITTED_SNAPSHOT)
@@ -37,7 +57,7 @@ Aplicación web interna (prueba técnica, caso ficticio) para:
 
 ## Cómo levantar la base de datos
 
-Requisitos: Docker Desktop (o cualquier motor Docker) y Node.js ≥ 20.9.
+Requisitos: Docker Desktop (o cualquier motor Docker) y Node.js ≥ 20.9 (solo para desarrollar).
 
 ```bash
 # 1. Variables de entorno de docker compose (valores solo para desarrollo local)
@@ -62,7 +82,7 @@ _Consulta → Modo SQLCMD_ y agrega al inicio `:setvar APP_DB_PASSWORD "TuPasswo
 
 ## Cómo levantar la aplicación
 
-Con la base de datos ya levantada:
+Modo desarrollo (recarga en caliente). Con la base de datos ya levantada (`docker compose up -d db db-init`):
 
 ```bash
 nvm use                                   # Node 24 (o cualquier ≥ 20.9)
@@ -159,6 +179,8 @@ con React como `peerDependency` y `exports` en su `package.json`. La aplicación
 npm install            # instala todo el monorepo
 npm run build:kit      # compila el kit (necesario antes de levantar la app)
 npm test               # pruebas de todos los paquetes
+npm run storybook -w @promos/ui-kit        # Storybook en http://localhost:6006
+npm run build-storybook -w @promos/ui-kit  # versión estática en packages/ui-kit/storybook-static
 ```
 
 ## Modelo de datos
@@ -210,6 +232,66 @@ Columnas adicionales y por qué:
   `eslint-config-prettier` al final. Estilos con SCSS y CSS Modules.
 - **Accesibilidad base**: enlace "Saltar al contenido", `lang="es"`, navegación con `aria-current`, foco visible.
 
+## Puntos extra implementados
+
+- **Pruebas con Vitest**: 40 pruebas. En el kit (Testing Library): interacción con mouse y teclado, estados de
+  carga, tabla tipada y paginación. En la app: reglas de validación de promociones, filtros de la URL, cálculo de
+  cambios del historial, formato, y el proceso simulado de recálculo (camino OK, fallo, ejecución abandonada, falla
+  inesperada y que falle ~20 % de las veces) con dependencias falsas, sin base de datos ni esperas reales.
+- **Dockerfile de la aplicación** (`apps/web/Dockerfile`) multi-etapa: dependencias → build del kit y de la app →
+  imagen final solo con el servidor standalone (~350 MB), usuario sin privilegios y `HEALTHCHECK` contra
+  `/api/health`. En `docker-compose.yml` el servicio `app` espera a que los scripts SQL terminen bien
+  (`service_completed_successfully`), así que `docker compose up` levanta todo en orden.
+- **Iconos SVG como componentes con SVGR** (`apps/web/src/icons`): `@svgr/webpack` configurado en `next.config.ts`
+  (con la regla equivalente para Turbopack). Se generan con `aria-hidden` y `focusable="false"` porque siempre
+  acompañan a un texto, y con tamaño `1em` para escalar con la fuente.
+- **Storybook 8 para el kit** con historias de los tres componentes (variantes, estados, tabla vacía, cargando y con
+  paginación) y el addon de accesibilidad (axe) activo en cada historia.
+
+## Verificación realizada
+
+- `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` sin errores; Prettier aplicado a todo.
+- API probada de punta a punta: filtros y paginación, validaciones (400), código duplicado (409), producto de otra
+  categoría rechazado por el SP, conflicto de concurrencia (409 con la versión actual), 404.
+- Recálculo: 202 inmediato, 409 al relanzar, **5 lanzamientos simultáneos → un 202 y cuatro 409**, recuperación de
+  una ejecución huérfana tras matar el servidor a mitad del proceso.
+- En el navegador: conflicto real entre dos ediciones, formulario con validación y cambio de tipo, lanzamiento del
+  recálculo solo con teclado, cierre del diálogo con Escape y anuncio por `aria-live`.
+- `docker compose up -d --build` desde cero: BD, scripts y app `healthy`.
+
+## Pendiente y priorización
+
+Prioricé, en este orden: el modelo de datos y las garantías en SQL Server (auditoría transaccional, concurrencia,
+una sola ejecución), luego el flujo asíncrono del recálculo, después la experiencia y la accesibilidad, y al final
+los puntos extra. Quedó pendiente:
+
+- **Pruebas end-to-end con Playwright** (flujo de conflicto y de recálculo en un navegador real). Hoy esos flujos se
+  probaron a mano y vía API; las pruebas automáticas cubren la lógica, no la integración con la BD.
+- **Pruebas de integración de los procedimientos almacenados** (p. ej. con tSQLt o un contenedor efímero en CI).
+- **Eliminar o desactivar promociones** como operación propia: hoy se desactivan editando el campo "activa"
+  (queda auditado). No se pidió borrar.
+- **Ordenar el listado por columna**: está fijo por última modificación.
+- **Pipeline de CI** (lint, pruebas y build en cada push).
+
+## Qué haría distinto para producción
+
+- **Autenticación y autorización** (SSO/OIDC de la empresa) y usar el usuario real en la auditoría en lugar de
+  `AUDIT_USER`; permisos distintos para editar promociones y para lanzar el recálculo.
+- **El recálculo no correría dentro del proceso web**: la app publicaría un mensaje en una cola (Service Bus,
+  RabbitMQ…) o llamaría a la API del sistema real, y ese sistema reportaría el avance (o la app lo consultaría).
+  El proceso en memoria actual se pierde si el contenedor se reinicia (por eso existe la detección de huérfanas) y
+  no escala a varias instancias.
+- **Secretos** desde un gestor (Key Vault, AWS Secrets Manager…) y TLS con certificado válido hacia SQL Server
+  (`APP_ENV=production` ya exige `trustServerCertificate: false`).
+- **Migraciones versionadas** de la base de datos (DbUp, Flyway o proyecto SSDT/DACPAC) en vez de scripts
+  idempotentes ejecutados al levantar.
+- **Observabilidad**: logs estructurados, trazas (OpenTelemetry) y alertas sobre ejecuciones con error o huérfanas.
+- **SSE o WebSockets** solo si hubiera muchos usuarios mirando el mismo proceso; con el estado en BD y un intervalo
+  de 2 s, el sondeo es suficiente y más simple de operar.
+- **Publicar el ui-kit** en un registro privado (npm/Azure Artifacts) con versionado semántico y changelog.
+
 ## Uso de IA
 
-Usé Claude Code (Anthropic) como asistente durante el desarrollo; todo el código fue revisado y probado.
+Usé Claude Code (Anthropic) como asistente durante todo el desarrollo: generación de código, scripts SQL, pruebas y
+este README. Revisé y probé cada parte (ver [Verificación realizada](#verificación-realizada)) y puedo explicar y
+modificar cualquier pieza del código.

@@ -14,6 +14,7 @@ import {
   type EjecucionRecalculo,
 } from '../types';
 import styles from './RecalculoPanel.module.scss';
+import { IconPlay } from '@/icons';
 
 interface Props {
   /** Ejecución activa o, si no hay, la más reciente (para mostrar su resultado). */
@@ -96,7 +97,11 @@ export function RecalculoPanel({ inicial, pollIntervalMs, timeZone }: Props) {
     <section className={styles.panel} aria-labelledby="recalculo-estado-titulo">
       <div className={styles.header}>
         <h2 id="recalculo-estado-titulo">Estado del recálculo</h2>
-        <Button onClick={() => setConfirmando(true)} disabled={enCurso || lanzando}>
+        <Button
+          onClick={() => setConfirmando(true)}
+          disabled={enCurso || lanzando}
+          icon={<IconPlay />}
+        >
           Lanzar recálculo de precios
         </Button>
       </div>

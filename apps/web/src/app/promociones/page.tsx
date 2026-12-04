@@ -9,6 +9,7 @@ import {
   listarPromociones,
 } from '@/server/promociones/repository';
 import styles from './promociones.module.scss';
+import { IconPlus } from '@/icons';
 
 export const metadata: Metadata = { title: 'Promociones' };
 export const dynamic = 'force-dynamic';
@@ -35,6 +36,7 @@ export default async function PromocionesPage({ searchParams }: Props) {
       <div className={styles.header}>
         <h1>Promociones</h1>
         <Link href="/promociones/nueva" className={styles.primaryLink}>
+          <IconPlus />
           Nueva promoción
         </Link>
       </div>

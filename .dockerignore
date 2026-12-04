@@ -1,0 +1,15 @@
+# Lo que no entra al contexto de build de Docker
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/storybook-static
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.vscode
+.idea
+*.log
+*.tgz

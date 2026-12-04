@@ -1,6 +1,7 @@
-# Levanta SQL Server 2022 y ejecuta los scripts de db/scripts.
+# Levanta SQL Server 2022, ejecuta los scripts de db/scripts y la aplicación.
 #   cp .env.example .env
-#   docker compose up -d db db-init
+#   docker compose up -d --build        -> todo: BD + scripts + app en http://localhost:3000
+#   docker compose up -d db db-init     -> solo la base de datos (para desarrollar con npm run dev)
 # En macOS con chip Apple descomenta "platform: linux/amd64" (requiere Rosetta en Docker Desktop).
 name: consola-promociones
 
@@ -45,6 +46,31 @@ services:
       - ./db/init:/init:ro
     entrypoint: ['/bin/bash', '/init/run-scripts.sh']
     restart: 'no'
+
+  # Aplicación Next.js (imagen standalone). Arranca cuando los scripts SQL terminaron bien.
+  app:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        APP_ENV: ${APP_ENV:-local}
+    image: consola-promociones-web
+    container_name: promociones-app
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DB_SERVER: db
+      DB_PORT: 1433
+      DB_NAME: PromocionesDB
+      DB_USER: app_promociones
+      DB_PASSWORD: ${APP_DB_PASSWORD:?Copia .env.example a .env}
+      AUDIT_USER: ${AUDIT_USER:-usuario.demo}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Lima}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    restart: unless-stopped
 
 volumes:
   mssql-data:

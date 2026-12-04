@@ -8,6 +8,7 @@ import { camposModificados, toSnapshot } from '../historial';
 import type { PromocionInput } from '../schema';
 import type { Categoria, Producto, Promocion } from '../types';
 import styles from './ConflictoPanel.module.scss';
+import { IconAlert } from '@/icons';
 
 interface Props {
   actual: Promocion;
@@ -59,6 +60,7 @@ export function ConflictoPanel({
       aria-labelledby="conflicto-titulo"
     >
       <h2 id="conflicto-titulo" className={styles.title}>
+        <IconAlert />
         Otra persona modificó esta promoción
       </h2>
       <p>

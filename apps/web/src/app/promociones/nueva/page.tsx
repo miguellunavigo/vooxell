@@ -5,6 +5,7 @@ import { todayInTimeZone } from '@/lib/dates';
 import { PromocionForm } from '@/features/promociones/components/PromocionForm';
 import { listarCategorias, listarProductos } from '@/server/promociones/repository';
 import styles from '../promociones.module.scss';
+import { IconArrowLeft } from '@/icons';
 
 export const metadata: Metadata = { title: 'Nueva promoción' };
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,8 @@ export default async function NuevaPromocionPage() {
   return (
     <>
       <Link href="/promociones" className={styles.backLink}>
-        ← Promociones
+        <IconArrowLeft />
+        Promociones
       </Link>
       <h1>Nueva promoción</h1>
       <PromocionForm

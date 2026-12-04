@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@svgr/webpack": "^8.1.0",
     "@types/mssql": "^12.3.2",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",

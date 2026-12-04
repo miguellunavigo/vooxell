@@ -9,6 +9,7 @@ import { TIPO_LABELS, VIGENCIA_LABELS, VIGENCIA_TONES, describirParametros } fro
 import { filtrosToQuery, type FiltrosPromocion } from '../schema';
 import type { PaginaResultado, Promocion } from '../types';
 import styles from './PromocionesTabla.module.scss';
+import { IconPencil } from '@/icons';
 
 interface Props {
   resultado: PaginaResultado<Promocion>;
@@ -74,7 +75,12 @@ export function PromocionesTabla({ resultado, filtros, productos }: Props) {
         header: <span className="sr-only">Acciones</span>,
         align: 'end',
         render: (p) => (
-          <Link href={`/promociones/${p.id}`} aria-label={`Editar ${p.codigo}`}>
+          <Link
+            href={`/promociones/${p.id}`}
+            aria-label={`Editar ${p.codigo}`}
+            className={styles.editLink}
+          >
+            <IconPencil />
             Editar
           </Link>
         ),
